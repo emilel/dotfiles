@@ -6,6 +6,7 @@ setup() {
     S="$REPO_ROOT/scripts/.scripts/nnn_open.sh"
     export EDITOR=nvim VISUAL= NVIM_LOG="$BATS_TEST_TMPDIR/nvim.log"
     export XDG_OPEN_LOG="$BATS_TEST_TMPDIR/xdg.log"
+    export OPEN_PROC_VERSION=/dev/null # file_open.sh: not WSL, whatever the host
 }
 
 opens_in_editor() {

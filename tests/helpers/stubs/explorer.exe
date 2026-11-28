@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fake explorer.exe. Records its args in $XDG_OPEN_LOG and, like the real one,
+# exits 1 even though it opened the thing.
+[ -n "${XDG_OPEN_LOG:-}" ] && printf '%s\n' "$*" >>"$XDG_OPEN_LOG"
+exit 1

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake wslpath, `-w <path>` only: the "windows" path is the path with W: in
+# front.
+echo "W:$2"

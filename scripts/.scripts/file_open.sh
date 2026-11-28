@@ -15,8 +15,8 @@ set -u
     exit 64
 }
 
-if grep -qi microsoft /proc/version 2>/dev/null; then
-    opener=explorer.exe
+if grep -qi microsoft "${OPEN_PROC_VERSION:-/proc/version}" 2>/dev/null; then
+    opener=explorer.exe # WSL; the file is overridable for the tests
 else
     opener=xdg-open
 fi
@@ -52,8 +52,15 @@ spawn() {
 # xdg-open takes one file, which would mean one viewer window per image. So
 # group files by their default app and hand each app all of its files at
 # once: `open *.png` is one swayimg you can page through.
-if [ $# -eq 1 ] || [ "$opener" != xdg-open ] ||
-    ! command -v gtk-launch >/dev/null 2>&1; then
+if [ "$opener" = explorer.exe ]; then
+    for arg in "$@"; do
+        case $arg in
+            *://* | mailto:*) ;;
+            *) arg=$(wslpath -w "$arg") ;; # it wants a Windows path
+        esac
+        spawn explorer.exe "$arg"
+    done
+elif [ $# -eq 1 ] || ! command -v gtk-launch >/dev/null 2>&1; then
     for arg in "$@"; do spawn "$opener" "$arg"; done
 else
     tab=$(printf '\t')
@@ -94,7 +101,8 @@ status=0
 for rc in "$dir"/*.rc; do
     [ -f "$rc" ] || continue
     s=$(cat "$rc")
-    [ "$s" -eq 0 ] && continue
+    # explorer.exe exits 1 even when it opened the thing
+    [ "$s" -eq 0 ] || [ "$opener" = explorer.exe ] && continue
     cat "${rc%.rc}.log" >&2
     status=$s
 done

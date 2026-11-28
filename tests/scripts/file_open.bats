@@ -5,6 +5,7 @@ setup() {
     use_stubs
     S="$REPO_ROOT/scripts/.scripts/file_open.sh"
     export XDG_OPEN_LOG="$BATS_TEST_TMPDIR/xdg.log"
+    export OPEN_PROC_VERSION=/dev/null # not WSL, whatever the host is
     F="$BATS_TEST_TMPDIR/x.pdf"
     : >"$F"
 }
@@ -75,4 +76,14 @@ https://b.example"
     XDG_OPEN_MODE=fail run sh "$S" https://a.example "$F"
     assert_failure 3
     assert_output --partial "no method available"
+}
+
+@test "on WSL a file reaches explorer.exe as a windows path, its exit 1 ignored" {
+    echo "Linux version 6.6 (microsoft-standard-WSL2)" >"$BATS_TEST_TMPDIR/version"
+    OPEN_PROC_VERSION="$BATS_TEST_TMPDIR/version" run sh "$S" "$F" https://example.com
+    assert_success
+    assert_output ""
+    run sort "$XDG_OPEN_LOG"
+    assert_output "W:$F
+https://example.com"
 }
