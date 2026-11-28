@@ -6,8 +6,8 @@
 #   ./bootstrap.sh gui                  # terminal + graphical programs + all dotfiles
 #   ./bootstrap.sh dotfiles [pkg ...]   # stow only (default: every package)
 #
-# Installs programs itself; neovim, fzf and stylua come from github releases
-# because apt's are too old (nvim needs >= 0.11, fzf >= 0.48).
+# Installs programs itself; neovim, fzf, just and stylua come from github
+# releases because apt's are too old (nvim needs >= 0.11, fzf >= 0.48).
 set -eu
 
 DOTFILES=$(cd "$(dirname "$0")" && pwd)
@@ -41,7 +41,7 @@ install_terminal_programs() {
     apt_install ca-certificates curl git git-lfs jq unzip tar xz-utils \
         zsh stow tmux ripgrep fd-find nnn perl gh bat tree \
         build-essential libsqlite3-dev python3-venv python3-pip nodejs npm \
-        shellcheck shfmt just
+        shellcheck shfmt
     is_wsl || apt_install wl-clipboard
 
     mkdir -p "$BIN"
@@ -73,6 +73,15 @@ install_terminal_programs() {
         # path.zsh has put ~/.local/bin on PATH
         curl -fsSL "https://github.com/junegunn/fzf/releases/download/$tag/fzf-${tag#v}-linux_amd64.tar.gz" |
             $SUDO tar xz -C /usr/local/bin fzf
+    fi
+
+    # always the latest: apt 24.04 has 1.21, too old for some projects' justfiles
+    tag=$(latest_tag casey/just)
+    if [ "$(just --version 2>/dev/null)" != "just $tag" ]; then
+        log "just $tag (github release)"
+        # /usr/local/bin shadows a leftover apt copy in /usr/bin
+        curl -fsSL "https://github.com/casey/just/releases/download/$tag/just-$tag-x86_64-unknown-linux-musl.tar.gz" |
+            $SUDO tar xz -C /usr/local/bin just
     fi
 
     if ! command -v stylua >/dev/null; then
@@ -199,12 +208,6 @@ checks() {
     [ -z "$(find "$HOME/.config/zsh" -xtype l 2>/dev/null)" ] && echo "  no broken zsh links" || echo "  WARN: broken links remain"
 }
 
-terminal_pkgs() {
-    pkgs=$TERMINAL_PKGS
-    if is_wsl; then pkgs="$pkgs wsl_zsh_clipboard"; fi
-    echo "$pkgs"
-}
-
 mode=${1:-}
 [ $# -gt 0 ] && shift
 if [ -z "$mode" ]; then
@@ -224,22 +227,21 @@ fi
 case $mode in
     terminal)
         install_terminal_programs
-        # shellcheck disable=SC2046 # package list is intentionally split
-        stow_dotfiles $(terminal_pkgs)
+        # shellcheck disable=SC2086 # package list is intentionally split
+        stow_dotfiles $TERMINAL_PKGS
         make_zsh_login_shell
         checks
         ;;
     gui)
         install_terminal_programs
         install_gui_programs
-        # shellcheck disable=SC2086,SC2046
-        stow_dotfiles $(terminal_pkgs) $GUI_PKGS
+        # shellcheck disable=SC2086
+        stow_dotfiles $TERMINAL_PKGS $GUI_PKGS
         make_zsh_login_shell
         checks
         ;;
     dotfiles)
         all="$TERMINAL_PKGS $GUI_PKGS"
-        is_wsl && all="$all wsl_zsh_clipboard"
         if [ $# -eq 0 ] && [ -t 0 ]; then
             printf 'packages: %s\n' "$all"
             printf 'stow which [all]? '
@@ -262,9 +264,14 @@ esac
 
 cat <<'MSG'
 
-done. reload running sessions:  tmux M-R   |   swaymsg reload
+done. reload running sessions:  tmux M-R
 nvim plugin sync clones over ssh (git insteadOf) -- put keys in ~/.ssh, then
 open nvim once for lazy + :Mason.
+MSG
+if [ "$mode" = gui ]; then
+    cat <<'MSG'
+reload sway:  swaymsg reload
 optional -- bluetuith for the bluetooth right-click menu (pair new devices):
   curl -fsSL https://github.com/bluetuith-org/bluetuith/releases/download/v0.2.6/bluetuith_0.2.6_Linux_x86_64.tar.gz | tar xz -C ~/.local/bin bluetuith && chmod +x ~/.local/bin/bluetuith
 MSG
+fi

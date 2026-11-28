@@ -20,7 +20,7 @@ cd ~/dotfiles
 ```
 
 There are no other prerequisites: it apt-installs what it can and pulls neovim,
-fzf and stylua from github releases (apt's are too old). It's idempotent —
+fzf, just and stylua from github releases (apt's are too old). It's idempotent —
 re-run it any time. It makes zsh the login shell.
 
 Afterwards: the stowed gitconfig rewrites github https urls to ssh, so put your
@@ -28,8 +28,8 @@ ssh keys in `~/.ssh`, then open `nvim` once to let lazy sync and `:Mason`
 install language servers.
 
 Machine-specific zsh lives in `~/.setup/*.zsh` (gitignored, sourced at startup).
-WSL is detected automatically (skips wayland tools, stows the `clip.exe`
-clipboard shim).
+WSL is detected automatically (skips wayland tools; zsh uses the Windows
+clipboard).
 
 ## Develop
 
