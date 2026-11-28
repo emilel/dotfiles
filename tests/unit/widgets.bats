@@ -127,3 +127,29 @@ setup() { W="$REPO_ROOT/zsh/.config/zsh/commands/widgets.zsh"; }
     run zsh -c "source '$W'; zle -lL bracketed-paste"
     assert_output --partial 'paste_trimmed'
 }
+
+# Runs vim_backward_kill_word $2 times on LBUFFER=$1 and prints each result.
+kill_word() {
+    zsh -c "source '$W'; LBUFFER=\$1
+        repeat $2 { vim_backward_kill_word; print -r -- \"[\$LBUFFER]\" }" _ "$1"
+}
+
+@test "vim_backward_kill_word stops at punctuation, like vim's ^W" {
+    run kill_word 'cd a/b.c' 5
+    assert_output "$(printf '%s\n' '[cd a/b.]' '[cd a/b]' '[cd a/]' '[cd a]' '[cd ]')"
+}
+
+@test "vim_backward_kill_word takes trailing blanks with the word" {
+    run kill_word 'git  commit  ' 2
+    assert_output "$(printf '%s\n' '[git  ]' '[]')"
+}
+
+@test "vim_backward_kill_word deletes a run of punctuation as one word" {
+    run kill_word 'ls 2>&1' 2
+    assert_output "$(printf '%s\n' '[ls 2>&]' '[ls 2]')"
+}
+
+@test "^W is bound to vim_backward_kill_word" {
+    run zsh -c "source '$W'; bindkey -M viins '^W'; bindkey -M vicmd '^W'"
+    assert_output "$(printf '%s\n' '"^W" vim_backward_kill_word' '"^W" vim_backward_kill_word')"
+}

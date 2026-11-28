@@ -151,9 +151,16 @@ paste_trimmed() {
 }
 zle -N bracketed-paste paste_trimmed
 
-# make ctrl-w delete the previous word
-bindkey -M viins '^W' backward-kill-word
-bindkey -M vicmd '^W' backward-kill-word
+# ctrl-w deletes like vim's: a run of word chars or a run of punctuation, plus
+# the blanks after it, so `cd a/b.c` goes a/b. -> a/b -> a/ -> a. zsh's own
+# backward-kill-word counts most punctuation as word (WORDCHARS).
+vim_backward_kill_word() {
+    emulate -L zsh -o extendedglob
+    LBUFFER=${LBUFFER%%(([[:alnum:]_])##|([^[:alnum:][:space:]_])##|)[[:space:]]#}
+}
+zle -N vim_backward_kill_word
+bindkey -M viins '^W' vim_backward_kill_word
+bindkey -M vicmd '^W' vim_backward_kill_word
 
 run_tmux_setup() {
     fd -H '\.sh$' .setup | fzf | xargs sh
