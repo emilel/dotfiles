@@ -46,3 +46,24 @@ setup() {
     assert_success
     refute_output " "
 }
+
+@test "windows dirs join PATH when wsl's own were dropped by su" {
+    mkdir -p "$T/win/System32/WindowsPowerShell/v1.0"
+    run zsh -c "PATH=/usr/bin:/bin WINDOWS_DIR='$T/win'
+        source '$REPO_ROOT/zsh/.config/zsh/settings/path.zsh'; print -l \$path[-3,-1]"
+    assert_success
+    assert_output "$T/win
+$T/win/System32
+$T/win/System32/WindowsPowerShell/v1.0"
+}
+
+@test "PATH gets no windows dirs where there are none, or where wsl kept them" {
+    run zsh -c "PATH=/usr/bin:/bin WINDOWS_DIR='$T/nope'
+        source '$REPO_ROOT/zsh/.config/zsh/settings/path.zsh'; print \$path[-1]"
+    assert_output "/bin"
+    mkdir -p "$T/win/System32" "$T/bin"
+    printf '#!/bin/sh\n' >"$T/bin/clip.exe" && chmod +x "$T/bin/clip.exe"
+    run zsh -c "PATH=/usr/bin:$T/bin WINDOWS_DIR='$T/win'
+        source '$REPO_ROOT/zsh/.config/zsh/settings/path.zsh'; print \$path[-1]"
+    assert_output "$T/bin"
+}
