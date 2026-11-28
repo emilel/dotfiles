@@ -33,8 +33,8 @@ setup() {
         check '' '^N' redirect_to_stdout
         check '' '^H' go_to_root
         check vicmd '^H' go_to_root
-        check viins '^W' backward-kill-word
-        check vicmd '^W' backward-kill-word
+        check viins '^W' vim_backward_kill_word
+        check vicmd '^W' vim_backward_kill_word
         check viins '^U' run_tmux_setup
         check '' '^T' go_to_worktree
         check viins '^T' go_to_worktree
