@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake AutoHotkey64.exe. Records its args in $AHK_LOG.
+[ -n "${AHK_LOG:-}" ] && printf '%s\n' "$*" >>"$AHK_LOG"
+exit 0

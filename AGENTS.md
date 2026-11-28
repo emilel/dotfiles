@@ -39,6 +39,7 @@ adding a new script, or when a small gain needs a lot of logic.
 | sway option / binding         | `sway/.config/sway/config`                                    |
 | waybar module                 | `waybar/.config/waybar/{config,style.css}` + a script         |
 | launcher / rename prompt      | `tofi/.config/tofi/config`, `scripts/.scripts/sway_prompt.sh` |
+| WSL tab: colours, Caps Lock   | `zsh/.config/zsh/settings/wsl.zsh`, `scripts/.scripts/wsl_*`  |
 | Claude Code settings + hooks  | `~/.claude/settings.json`, per machine; `claude/` is the seed |
 | neovim                        | `neovim/.config/nvim` — has its own `AGENTS.md` and tests     |
 | machine-specific zsh          | `~/.setup/*.zsh`, `~/.setup/env` (every zsh) — never commit   |
@@ -93,6 +94,10 @@ tests/run.sh [unit|scripts|integration|lint|path/to/x.bats]
   `zle reset-prompt` doesn't re-run, so widgets that change directory accept a
   real `cd` line instead. fzf inside a ZLE widget can only be checked in a real
   terminal.
+- **WSL**: configure nothing on the Windows side, it may be someone else's.
+  Windows reads the Linux disk as the distro's default user, so what it opens
+  (`explorer.exe`, the AutoHotkey exe) must be reachable by others. Windows
+  programs fail with "Invalid argument" inside a sandbox, not in a real shell.
 - **Completions** don't load until `rm $ZSH_COMPDUMP`.
 - **Commits** run gitleaks via `hooks/secrets_staged` (bootstrap copies it to
   `.git/hooks/pre-commit`). `secrets/` is gitignored; never add anything from

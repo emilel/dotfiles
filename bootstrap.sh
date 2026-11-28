@@ -50,6 +50,25 @@ install_terminal_programs() {
     command -v fd >/dev/null || ln -sf "$(command -v fdfind)" "$BIN/fd"
     command -v bat >/dev/null || ln -sf "$(command -v batcat)" "$BIN/bat"
 
+    if is_wsl; then
+        # Windows reads the Linux disk as the distro's default user, which a
+        # second account is not: let others pass through the home (not list
+        # it), so explorer.exe and the helper below reach what they open
+        chmod o+x "$HOME"
+        # Caps Lock <-> Escape, started per tab by settings/wsl.zsh. Portable,
+        # run off the Linux disk: nothing is installed on Windows
+        if [ ! -x "$BIN/AutoHotkey64.exe" ]; then
+            log "AutoHotkey (github release)"
+            tag=$(latest_tag AutoHotkey/AutoHotkey)
+            tmp=$(mktemp -d)
+            curl -fsSL "https://github.com/AutoHotkey/AutoHotkey/releases/download/$tag/AutoHotkey_${tag#v}.zip" \
+                -o "$tmp/ahk.zip"
+            unzip -oqj "$tmp/ahk.zip" AutoHotkey64.exe -d "$BIN" &&
+                chmod +x "$BIN/AutoHotkey64.exe"
+            rm -rf "$tmp"
+        fi
+    fi
+
     if [ "$(uname -m)" != x86_64 ]; then
         log "WARN: not x86_64 -- install nvim/fzf/stylua/lazygit yourself"
         return

@@ -28,8 +28,11 @@ ssh keys in `~/.ssh`, then open `nvim` once to let lazy sync and `:Mason`
 install language servers.
 
 Machine-specific zsh lives in `~/.setup/*.zsh` (gitignored, sourced at startup).
-WSL is detected automatically (skips wayland tools; zsh uses the Windows
-clipboard).
+WSL is detected automatically: wayland tools are skipped, zsh uses the Windows
+clipboard, and every new tab sets gruvbox colours and swaps Caps Lock and Escape
+from the inside, so nothing is configured on the Windows side. A second Linux
+account works too, opened by a shortcut to
+`wt.exe wsl.exe -d Ubuntu -- su - <user>`.
 
 ## Develop
 
