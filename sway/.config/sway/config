@@ -52,6 +52,22 @@ for_window [ title="^waybar-menu$" ] \
     move position center, \
     focus
 
+## Chrome is only the agents' (their screenshots and page walks); his browser
+## is Firefox: it opens on workspace 10, never taking focus
+assign [ app_id="^google-chrome$" ] workspace number 10
+assign [ class="^Google-chrome$" ] workspace number 10
+no_focus [ app_id="^google-chrome$" ]
+no_focus [ class="^Google-chrome$" ]
+## an agent's browser is born named agent-browser (Firefox's --name, Chrome's
+## --class), so it opens there with no flash; Playwright's Chromium is theirs too
+assign [ app_id="^agent-browser$" ] workspace number 10
+assign [ class="^agent-browser$" ] workspace number 10
+assign [ app_id="^[Cc]hromium" ] workspace number 10
+no_focus [ app_id="^agent-browser$" ]
+## one that forgets the name looks like his own Firefox: its process tells it
+## apart, moved after it shows
+exec "$HOME/.scripts/sway_agent_windows.sh"
+
 # INPUT
 
 ## keyboard settings
@@ -229,6 +245,9 @@ bindsym $mod+z exec "$HOME/.scripts/sway_goto_workspace.sh azure"
 bindsym $mod+w exec "$HOME/.scripts/sway_goto_workspace.sh web"
 bindsym $mod+c exec "$HOME/.scripts/sway_goto_workspace.sh chatgpt"
 bindsym $mod+e exec "$HOME/.scripts/sway_goto_workspace.sh services"
+
+## new workspace past the highest, repeat to reach 10+
+bindsym $mod+n exec "$HOME/.scripts/sway_goto_workspace.sh --new"
 
 ## previous and next
 bindsym $mod+control+h workspace prev_on_output
