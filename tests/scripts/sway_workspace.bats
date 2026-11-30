@@ -20,6 +20,14 @@ setup() {
     assert_output --partial "workspace 2:slack"
 }
 
+@test "goto --new switches to the number past the highest" {
+    export SWAY_JSON='[{"name":"1:web","num":1},{"name":"11","num":11},{"name":"x","num":-1}]'
+    run sh "$GOTO" --new
+    assert_success
+    run cat "$SWAY_LOG"
+    assert_output --partial "workspace number 12"
+}
+
 @test "goto fails when nothing matches" {
     export SWAY_JSON='[{"name":"1:web"}]'
     run sh "$GOTO" nope

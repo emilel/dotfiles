@@ -1,6 +1,12 @@
 #!/bin/sh
-# Switch to the first sway workspace whose name contains $1.
+# Switch to the first sway workspace whose name contains $1,
+# or with --new to a fresh one numbered past the highest (reaches 10+).
 set -eu
+
+if [ "$1" = --new ]; then
+    exec swaymsg workspace number \
+        "$(swaymsg -t get_workspaces | jq '[.[].num] | max + 1')"
+fi
 
 name=$1
 workspace=$(swaymsg -t get_workspaces |
