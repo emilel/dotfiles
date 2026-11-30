@@ -1,17 +1,40 @@
 # Only what differs from /usr/share/swayimg/swayimgrc; the rest stays default.
-# vim keys: hjkl pan, J/K next/previous image, H/L zoom out/in.
+# vim keys: hjkl pan, J/K next/previous image, g/G top/bottom,
+# H/L and -/+ zoom out/in, s/S full width.
 [list]
 # Show only the files named; `open *.png` when the whole folder is wanted.
 all = no
+
+[info]
+# No file name, format, size or exif over the top-left of the image.
+full.topleft = none
 
 [keys]
 h = step_left 10
 j = step_down 10
 k = step_up 10
 l = step_right 10
+# swayimg's key repeat re-reads Shift on every tick: holding j to pan and then
+# touching Shift turns the repeat into J and flips through files.
 Shift+j = next_file
 Shift+k = prev_file
+# Top/bottom edge of the image, as zathura's gg/G; bindings are one key, so no
+# gg. Home/End are first/last image.
+g = step_up 1000
+Shift+g = step_down 1000
 Shift+h = zoom -10
 Shift+l = zoom +10
+# + is Shift+= on the us Kinesis; the default Plus only matches it unshifted.
+Shift+plus = zoom +10
+# Full width, as zathura's s; S was slideshow, easy to start by mistake.
+s = zoom width
+Shift+s = zoom width
+
+[mouse]
+# Reversed from the default: the wheel moves the view, not the image.
+ScrollUp = step_up 5
+ScrollDown = step_down 5
+ScrollLeft = step_left 5
+ScrollRight = step_right 5
 
 # vim: filetype=dosini
